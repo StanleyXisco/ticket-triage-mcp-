@@ -83,6 +83,17 @@ def save_ticket(subject: str, description: str, requester: str | None, analysis:
     }
 
 
+def get_ticket(ticket_id: int) -> dict | None:
+    """Fetch a single previously-analyzed ticket by id, or None if not found."""
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT * FROM tickets WHERE ticket_id = ?", (ticket_id,)
+        ).fetchone()
+
+    return dict(row) if row else None
+
+
 def category_stats() -> list[dict]:
     """Return per-category ticket counts and average urgency score.
 
